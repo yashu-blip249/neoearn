@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* ── NeoEarn Design Tokens (from wireframes) ── */
+@theme {
+  --color-ink: #1a1612;
+  --color-ink-soft: #3a332c;
+  --color-ink-faint: #8a8275;
+  --color-paper: #fdfcf6;
+  --color-paper-2: #f7f4e8;
+  --color-accent: #059669;
+  --color-accent-dark: #047857;
+  --color-accent-darker: #065f46;
+  --color-accent-soft: #d1fae5;
+  --color-warn: #f59e0b;
+  --color-warn-bg: #fef3c7;
+  --color-warn-dark: #78350f;
+  --color-danger: #ef4444;
+  --color-danger-soft: #fee2e2;
+  --color-blue-soft: #dbeafe;
+  --color-blue: #3b82f6;
+  --color-pink-soft: #fce7f3;
+  --color-indigo-soft: #e0e7ff;
+  --color-whatsapp: #22c55e;
+  --color-whatsapp-dark: #16a34a;
+  --color-admin-dark: #1e293b;
+  --color-admin-border: #0f172a;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Base styles ── */
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+}
+
+/* Tabular numbers on all currency amounts */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Script-specific font classes ── */
+html.font-en { font-family: 'Inter', system-ui, sans-serif; }
+html.font-hi, html.font-mr { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+html.font-bn { font-family: 'Noto Sans Bengali', 'Inter', sans-serif; }
+html.font-ta { font-family: 'Noto Sans Tamil', 'Inter', sans-serif; }
+html.font-te { font-family: 'Noto Sans Telugu', 'Inter', sans-serif; }
+html.font-gu { font-family: 'Noto Sans Gujarati', 'Inter', sans-serif; }
+html.font-kn { font-family: 'Noto Sans Kannada', 'Inter', sans-serif; }
+html.font-ml { font-family: 'Noto Sans Malayalam', 'Inter', sans-serif; }
+html.font-pa { font-family: 'Noto Sans Gurmukhi', 'Inter', sans-serif; }
+html.font-or { font-family: 'Noto Sans Oriya', 'Inter', sans-serif; }
+html.font-ur { font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif; }
+
+/* ── RTL support ── */
+html[dir="rtl"] {
+  text-align: right;
+}
+
+/* ── Scrollbar styling ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-paper-2);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-faint);
+  border-radius: 3px;
+}
