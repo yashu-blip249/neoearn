@@ -14,7 +14,7 @@ const otpSchema = z.string().regex(/^\d{6}$/, 'invalidOtp');
 export default function Login() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { otpSent, otpPhone, sendOtp, verifyOtp, resetOtp } = useAuthStore();
+  const { otpSent, otpPhone, demoOtp, sendOtp, verifyOtp, resetOtp } = useAuthStore();
   const { addToast } = useToast();
 
   const [phone, setPhone] = useState('');
@@ -23,7 +23,7 @@ export default function Login() {
   const [otpError, setOtpError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  function handleSendOtp(e) {
+  async function handleSendOtp(e) {
     e.preventDefault();
     setPhoneError('');
     const result = phoneSchema.safeParse(phone);
@@ -32,13 +32,11 @@ export default function Login() {
       return;
     }
     setLoading(true);
-    setTimeout(() => {
-      sendOtp(phone);
-      setLoading(false);
-    }, 500);
+    await sendOtp(phone);
+    setLoading(false);
   }
 
-  function handleVerifyOtp(e) {
+  async function handleVerifyOtp(e) {
     e.preventDefault();
     setOtpError('');
     const result = otpSchema.safeParse(otp);
@@ -47,15 +45,21 @@ export default function Login() {
       return;
     }
     setLoading(true);
-    setTimeout(() => {
-      const success = verifyOtp(otp);
-      setLoading(false);
-      if (success) {
-        const user = useAuthStore.getState().user;
-        addToast('Welcome back!', 'success');
-        navigate(user?.is_admin ? '/admin' : '/dashboard');
+    const res = await verifyOtp(otp);
+    setLoading(false);
+
+    if (res.success) {
+      if (res.isNewUser) {
+        // Phone not registered — redirect to register
+        navigate('/register');
+        return;
       }
-    }, 500);
+      const user = useAuthStore.getState().user;
+      addToast('Welcome back!', 'success');
+      navigate(user?.is_admin ? '/admin' : '/dashboard');
+    } else {
+      setOtpError(res.error || t('auth.invalidOtp'));
+    }
   }
 
   return (
@@ -71,7 +75,6 @@ export default function Login() {
         </div>
 
         {!otpSent ? (
-          /* ── Phone Input ── */
           <form onSubmit={handleSendOtp} className="flex flex-col gap-4">
             <Input
               label={t('auth.phoneLabel')}
@@ -91,7 +94,6 @@ export default function Login() {
             </Button>
           </form>
         ) : (
-          /* ── OTP Input ── */
           <form onSubmit={handleVerifyOtp} className="flex flex-col gap-4">
             <p className="text-sm text-ink-soft text-center">
               {t('auth.otpSubtitle', { phone: `+91 ${otpPhone}` })}
@@ -107,9 +109,16 @@ export default function Login() {
               maxLength={6}
               className="text-center tracking-[0.3em] text-lg font-semibold"
             />
-            <div className="text-xs text-ink-faint bg-paper-2 rounded-lg px-3 py-2">
-              {t('auth.demoHint')}
-            </div>
+            {demoOtp && (
+              <div className="text-xs text-accent bg-accent-soft rounded-lg px-3 py-2 text-center">
+                Demo OTP: <span className="font-mono font-bold tracking-wider">{demoOtp}</span>
+              </div>
+            )}
+            {!demoOtp && (
+              <div className="text-xs text-ink-faint bg-paper-2 rounded-lg px-3 py-2">
+                {t('auth.demoHint')}
+              </div>
+            )}
             <Button type="submit" fullWidth loading={loading}>
               {t('auth.verifyOtp')}
             </Button>
@@ -123,7 +132,6 @@ export default function Login() {
           </form>
         )}
 
-        {/* Register link */}
         <p className="text-sm text-ink-faint text-center mt-6">
           {t('auth.noAccount')}{' '}
           <Link to="/register" className="text-accent font-medium hover:text-accent-dark">

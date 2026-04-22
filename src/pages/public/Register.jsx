@@ -15,7 +15,7 @@ const otpSchema = z.string().regex(/^\d{6}$/, 'invalidOtp');
 export default function Register() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { otpSent, sendOtp, register, resetOtp } = useAuthStore();
+  const { otpSent, demoOtp, sendOtp, register, resetOtp } = useAuthStore();
   const { addToast } = useToast();
 
   const [name, setName] = useState('');
@@ -25,7 +25,7 @@ export default function Register() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
-  function handleSendOtp(e) {
+  async function handleSendOtp(e) {
     e.preventDefault();
     const errs = {};
     if (!nameSchema.safeParse(name).success) errs.name = t('auth.invalidName');
@@ -34,25 +34,26 @@ export default function Register() {
     if (Object.keys(errs).length > 0) return;
 
     setLoading(true);
-    setTimeout(() => {
-      sendOtp(phone);
-      setLoading(false);
-    }, 500);
+    await sendOtp(phone);
+    setLoading(false);
   }
 
-  function handleVerifyOtp(e) {
+  async function handleVerifyOtp(e) {
     e.preventDefault();
     if (!otpSchema.safeParse(otp).success) {
       setErrors({ otp: t('auth.invalidOtp') });
       return;
     }
     setLoading(true);
-    setTimeout(() => {
-      register(name, phone, referral || null);
-      setLoading(false);
+    const res = await register(name, phone, referral || null);
+    setLoading(false);
+
+    if (res.success) {
       addToast('Account created!', 'success');
       navigate('/dashboard');
-    }, 500);
+    } else {
+      setErrors({ otp: res.error || 'Registration failed' });
+    }
   }
 
   return (
@@ -117,9 +118,16 @@ export default function Register() {
               maxLength={6}
               className="text-center tracking-[0.3em] text-lg font-semibold"
             />
-            <div className="text-xs text-ink-faint bg-paper-2 rounded-lg px-3 py-2">
-              {t('auth.demoHint')}
-            </div>
+            {demoOtp && (
+              <div className="text-xs text-accent bg-accent-soft rounded-lg px-3 py-2 text-center">
+                Demo OTP: <span className="font-mono font-bold tracking-wider">{demoOtp}</span>
+              </div>
+            )}
+            {!demoOtp && (
+              <div className="text-xs text-ink-faint bg-paper-2 rounded-lg px-3 py-2">
+                {t('auth.demoHint')}
+              </div>
+            )}
             <Button type="submit" fullWidth loading={loading}>
               {t('auth.verifyOtp')}
             </Button>
