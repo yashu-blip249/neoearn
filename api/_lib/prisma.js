@@ -1,4 +1,4 @@
-import { PrismaClient } from '../../src/generated/prisma/client.ts';
+import { PrismaClient } from '../../src/generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
 
