@@ -1,16 +1,9 @@
-// API client for talking to the backend
-// In development: calls /api/* (same origin, Vercel dev)
-// In production: calls /api/* (Vercel serverless functions)
-
 const BASE = '/api';
 
 function getToken() {
   try {
     const auth = localStorage.getItem('neoearn-auth');
-    if (auth) {
-      const parsed = JSON.parse(auth);
-      return parsed.token;
-    }
+    if (auth) return JSON.parse(auth).token;
   } catch {}
   return null;
 }
@@ -23,84 +16,57 @@ async function request(path, options = {}) {
     ...options.headers,
   };
 
-  const res = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers,
-  });
-
+  const res = await fetch(`${BASE}${path}`, { ...options, headers });
   const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error(data.error || 'Something went wrong');
-  }
-
+  if (!res.ok) throw new Error(data.error || 'Something went wrong');
   return data;
 }
 
-// ── Auth ──
 export const api = {
   auth: {
-    sendOtp: (phone) => request('/auth/send-otp', { method: 'POST', body: JSON.stringify({ phone }) }),
-    verifyOtp: (phone, code) => request('/auth/verify-otp', { method: 'POST', body: JSON.stringify({ phone, code }) }),
-    register: (name, phone, referralCode) => request('/auth/register', { method: 'POST', body: JSON.stringify({ name, phone, referralCode }) }),
-    me: () => request('/auth/me'),
+    sendOtp: (phone) => request('/auth?action=send-otp', { method: 'POST', body: JSON.stringify({ phone }) }),
+    verifyOtp: (phone, code) => request('/auth?action=verify-otp', { method: 'POST', body: JSON.stringify({ phone, code }) }),
+    register: (name, phone, referralCode) => request('/auth?action=register', { method: 'POST', body: JSON.stringify({ name, phone, referralCode }) }),
+    me: () => request('/auth?action=me'),
   },
-
-  // ── Tasks ──
   tasks: {
-    list: (params = {}) => {
-      const query = new URLSearchParams(params).toString();
-      return request(`/tasks${query ? `?${query}` : ''}`);
-    },
-    get: (id) => request(`/tasks/${id}`),
+    list: (params = {}) => { const q = new URLSearchParams(params).toString(); return request(`/tasks${q ? `?${q}` : ''}`); },
+    get: (id) => request(`/tasks?id=${id}`),
   },
-
-  // ── Submissions ──
-  submissions: {
-    list: () => request('/submissions'),
-    create: (taskId, note, proofUrl) => request('/submissions', { method: 'POST', body: JSON.stringify({ taskId, note, proofUrl }) }),
-  },
-
-  // ── Wallet ──
   wallet: {
-    balance: () => request('/wallet/balance'),
-    transactions: (params = {}) => {
-      const query = new URLSearchParams(params).toString();
-      return request(`/wallet/transactions${query ? `?${query}` : ''}`);
-    },
+    balance: () => request('/wallet?action=balance'),
+    transactions: (params = {}) => { const q = new URLSearchParams({ action: 'transactions', ...params }).toString(); return request(`/wallet?${q}`); },
   },
-
-  // ── Withdrawals ──
+  submissions: {
+    list: () => request('/wallet?action=submissions'),
+    create: (taskId, note, proofUrl) => request('/wallet?action=submissions', { method: 'POST', body: JSON.stringify({ taskId, note, proofUrl }) }),
+  },
   withdrawals: {
-    list: () => request('/withdrawals'),
-    create: (amount, upi) => request('/withdrawals', { method: 'POST', body: JSON.stringify({ amount, upi }) }),
+    list: () => request('/wallet?action=withdrawals'),
+    create: (amount, upi) => request('/wallet?action=withdrawals', { method: 'POST', body: JSON.stringify({ amount, upi }) }),
   },
-
-  // ── Referrals ──
   referrals: {
-    list: () => request('/referrals'),
+    list: () => request('/wallet?action=referrals'),
   },
-
-  // ── Admin ──
   admin: {
-    dashboard: () => request('/admin/dashboard'),
+    dashboard: () => request('/admin?action=dashboard'),
     tasks: {
-      list: () => request('/admin/tasks'),
-      create: (data) => request('/admin/tasks', { method: 'POST', body: JSON.stringify(data) }),
-      update: (data) => request('/admin/tasks', { method: 'PUT', body: JSON.stringify(data) }),
-      delete: (id) => request('/admin/tasks', { method: 'DELETE', body: JSON.stringify({ id }) }),
+      list: () => request('/admin?action=tasks'),
+      create: (data) => request('/admin?action=tasks', { method: 'POST', body: JSON.stringify(data) }),
+      update: (data) => request('/admin?action=tasks', { method: 'PUT', body: JSON.stringify(data) }),
+      delete: (id) => request('/admin?action=tasks', { method: 'DELETE', body: JSON.stringify({ id }) }),
     },
     submissions: {
-      list: (status) => request(`/admin/submissions${status ? `?status=${status}` : ''}`),
-      action: (id, action) => request('/admin/submissions', { method: 'PATCH', body: JSON.stringify({ id, action }) }),
+      list: (status) => request(`/admin?action=submissions${status ? `&status=${status}` : ''}`),
+      action: (id, action) => request('/admin?action=submissions', { method: 'PATCH', body: JSON.stringify({ id, action }) }),
     },
     withdrawals: {
-      list: (status) => request(`/admin/withdrawals${status ? `?status=${status}` : ''}`),
-      action: (id, action) => request('/admin/withdrawals', { method: 'PATCH', body: JSON.stringify({ id, action }) }),
+      list: (status) => request(`/admin?action=withdrawals${status ? `&status=${status}` : ''}`),
+      action: (id, action) => request('/admin?action=withdrawals', { method: 'PATCH', body: JSON.stringify({ id, action }) }),
     },
     users: {
-      list: (search) => request(`/admin/users${search ? `?search=${search}` : ''}`),
-      action: (id, action, extra = {}) => request('/admin/users', { method: 'PATCH', body: JSON.stringify({ id, action, ...extra }) }),
+      list: (search) => request(`/admin?action=users${search ? `&search=${search}` : ''}`),
+      action: (id, action, extra = {}) => request('/admin?action=users', { method: 'PATCH', body: JSON.stringify({ id, action, ...extra }) }),
     },
   },
 };
