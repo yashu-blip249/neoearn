@@ -1,12 +1,13 @@
-import { PrismaClient } from '../../src/generated/prisma/client.js';
+import { PrismaClient } from '../../src/generated/prisma/client.ts';
+import { PrismaPg } from '@prisma/adapter-pg';
+import pg from 'pg';
 
-// Reuse Prisma client across hot reloads in development
 const globalForPrisma = globalThis;
 
-export const prisma = globalForPrisma.__prisma ?? new PrismaClient({
-  datasourceUrl: process.env.DATABASE_URL,
-});
-
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.__prisma = prisma;
+if (!globalForPrisma.__prisma) {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  const adapter = new PrismaPg(pool);
+  globalForPrisma.__prisma = new PrismaClient({ adapter });
 }
+
+export const prisma = globalForPrisma.__prisma;
