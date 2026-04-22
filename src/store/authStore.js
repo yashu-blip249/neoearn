@@ -24,18 +24,24 @@ export const useAuthStore = create((set, get) => ({
   otpSent: false,
   otpPhone: null,
   demoOtp: null, // Shown to user in demo mode
+  otpChannel: null, // 'whatsapp' or 'demo'
   useBackend: true, // Set to false to use mock mode
 
   // Step 1: Send OTP
   sendOtp: async (phone) => {
     try {
       const res = await api.auth.sendOtp(phone);
-      set({ otpSent: true, otpPhone: phone, demoOtp: res.demo_otp || null });
-      return { success: true };
+      set({
+        otpSent: true,
+        otpPhone: phone,
+        demoOtp: res.demo_otp || null,
+        otpChannel: res.channel || 'demo',
+      });
+      return { success: true, channel: res.channel };
     } catch (err) {
       // Fallback to mock mode if API is unavailable
-      set({ otpSent: true, otpPhone: phone, useBackend: false });
-      return { success: true };
+      set({ otpSent: true, otpPhone: phone, useBackend: false, otpChannel: 'demo' });
+      return { success: true, channel: 'demo' };
     }
   },
 

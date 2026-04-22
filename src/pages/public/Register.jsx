@@ -15,7 +15,7 @@ const otpSchema = z.string().regex(/^\d{6}$/, 'invalidOtp');
 export default function Register() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { otpSent, demoOtp, sendOtp, register, resetOtp } = useAuthStore();
+  const { otpSent, demoOtp, otpChannel, sendOtp, register, resetOtp } = useAuthStore();
   const { addToast } = useToast();
 
   const [name, setName] = useState('');
@@ -118,12 +118,15 @@ export default function Register() {
               maxLength={6}
               className="text-center tracking-[0.3em] text-lg font-semibold"
             />
-            {demoOtp && (
+            {otpChannel === 'whatsapp' ? (
+              <div className="text-xs text-accent bg-accent-soft rounded-lg px-3 py-2 text-center">
+                ✅ OTP sent to your WhatsApp — check your messages
+              </div>
+            ) : demoOtp ? (
               <div className="text-xs text-accent bg-accent-soft rounded-lg px-3 py-2 text-center">
                 Demo OTP: <span className="font-mono font-bold tracking-wider">{demoOtp}</span>
               </div>
-            )}
-            {!demoOtp && (
+            ) : (
               <div className="text-xs text-ink-faint bg-paper-2 rounded-lg px-3 py-2">
                 {t('auth.demoHint')}
               </div>

@@ -1,11 +1,11 @@
 import { prisma } from './_lib/prisma.js';
 import { signToken, requireAuth } from './_lib/auth.js';
 import { generateOtp, generateReferralCode, isValidPhone, handleCors } from './_lib/helpers.js';
+import { sendWhatsAppOtp } from './_lib/whatsapp.js';
 
 export default async function handler(req, res) {
   if (handleCors(req, res)) return;
 
-  // Route by query param: /api/auth?action=send-otp
   const action = req.query.action || req.body?.action;
 
   // ── Send OTP ──
@@ -19,7 +19,25 @@ export default async function handler(req, res) {
     await prisma.otp.updateMany({ where: { phone, used: false }, data: { used: true } });
     await prisma.otp.create({ data: { phone, code, expiresAt } });
 
-    return res.status(200).json({ success: true, message: 'OTP sent', demo_otp: code });
+    // Try sending via WhatsApp first
+    const whatsappSent = await sendWhatsAppOtp(phone, code);
+
+    if (whatsappSent) {
+      // OTP sent via WhatsApp — don't show it on screen
+      return res.status(200).json({
+        success: true,
+        message: 'OTP sent to your WhatsApp',
+        channel: 'whatsapp',
+      });
+    }
+
+    // Fallback: show OTP on screen (demo mode)
+    return res.status(200).json({
+      success: true,
+      message: 'OTP generated',
+      channel: 'demo',
+      demo_otp: code,
+    });
   }
 
   // ── Verify OTP ──
